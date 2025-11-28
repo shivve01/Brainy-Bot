@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainyBot – Your AI Study Buddy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #3f51b5;
+            --secondary-color: #4caf50;
+            --background-color: #f9fbfe;
+            --text-color: #333333;
+            --light-gray: #e0e0e0;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --dark-mode-bg: #1a1a2e;
+            --dark-mode-text: #f0f0f0;
+            --dark-mode-element: #242442;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.dark-mode {
+            background-color: var(--dark-mode-bg);
+            color: var(--dark-mode-text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .theme-switch {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .theme-switch:hover {
+            background: #2c3e9e;
+        }
+
+        .theme-switch i {
+            font-size: 1rem;
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: background-color 0.3s ease;
+        }
+
+        body.dark-mode .input-section {
+            background: var(--dark-mode-element);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .text-area-container {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-family: 'Roboto', sans-serif;
+            resize: vertical;
+            box-sizing: border-box;
+            transition: border 0.3s ease;
+        }
+
+        body.dark-mode textarea {
+            background: #2d2d4a;
+            color: var(--dark-mode-text);
+            border-color: #444464;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        body.dark-mode .char-count {
+            color: #aaa;
+        }
+
+        .tooltip {
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            color: #aaa;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 25px;
+            padding: 12px 24px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-quiz {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-quiz:hover:not(:disabled) {
+            background-color: #2c3e9e;
+            transform: translateY(-2px);
+        }
+
+        .btn-notes {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-notes:hover:not(:disabled) {
+            background-color: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            min-height: 200px;
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .results-section {
+            background: var(--dark-mode-element);
+        }
+
+        .results-visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .results-content {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .loader {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            margin: 50px 0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        body.dark-mode .spinner {
+            border-color: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--primary-color);
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .download-btn {
+            background-color: #ff9800;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .download-btn:hover {
+            background-color: #e68a00;
+        }
+
+        .copy-btn {
+            background-color: #9e9e9e;
+            color: white;
+        }
+
+        .copy-btn:hover {
+            background-color: #757575;
+        }
+
+        .quiz-container {
+            display: none;
+        }
+
+        .quiz-question {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        body.dark-mode .quiz-question {
+            background-color: #2a2a45;
+        }
+
+        .quiz-question:hover {
+            transform: translateY(-2px);
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .option:hover {
+            background-color: #f0f0f0;
+        }
+
+        body.dark-mode .option:hover {
+            background-color: #3a3a5a;
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .notes-content {
+            line-height: 1.6;
+        }
+
+        .quiz-results {
+            text-align: center;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        body.dark-mode .quiz-results {
+            background-color: #2a3c2a;
+        }
+
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px 0;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        body.dark-mode footer {
+            color: #999;
+        }
+
+        /* Responsive styles */
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .input-section, .results-section {
+                padding: 15px;
+            }
+        }
+
+        /* Error message styling */
+        .error-message {
+            color: #f44336;
+            background-color: #feeceb;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        body.dark-mode .error-message {
+            background-color: #3d2626;
+        }
+        
+        /* Add styles for correct/incorrect answers */
+        .option-correct {
+            background-color: rgba(76, 175, 80, 0.2);
+            border-left: 3px solid #4caf50;
+        }
+        
+        .option-incorrect {
+            background-color: rgba(244, 67, 54, 0.1);
+            border-left: 3px solid #f44336;
+        }
+        
+        body.dark-mode .option-correct {
+            background-color: rgba(76, 175, 80, 0.3);
+        }
+        
+        body.dark-mode .option-incorrect {
+            background-color: rgba(244, 67, 54, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">BrainyBot – Your AI Study Buddy</div>
+            <button class="theme-switch" id="themeSwitch">
+                <i class="fas fa-moon"></i> Dark Mode
+            </button>
+        </header>
+        
+        <main>
+            <section class="input-section">
+                <h2>Upload Your Syllabus</h2>
+                <div class="text-area-container">
+                    <textarea id="syllabusInput"></textarea>
+                    <div class="tooltip" id="inputTooltip">Paste your syllabus here</div>
+                    <div class="char-count">
+                        Characters: <span id="charCount">0</span> | Estimated tokens: <span id="tokenCount">0</span>
+                    </div>
+                </div>
+                
+                <div class="error-message" id="errorMessage"></div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-quiz" id="generateQuiz" title="Generate a quiz based on your syllabus">
+                        <i class="fas fa-question-circle"></i> Generate Quiz
+                    </button>
+                    <button class="btn btn-notes" id="generateNotes" title="Generate study notes based on your syllabus">
+                        <i class="fas fa-sticky-note"></i> Generate Notes
+                    </button>
+                </div>
+            </section>
+            
+            <div class="loader" id="loader">
+                <div class="spinner"></div>
+                <p id="loadingText" style="margin-left: 15px;">Processing your syllabus...</p>
+            </div>
+            
+            <section class="results-section" id="resultsSection">
+                <h2 id="resultsTitle">Your Results</h2>
+                
+                <div class="results-content" id="resultsContent">
+                    <!-- Results will be displayed here -->
+                </div>
+                
+                <!-- Quiz Container -->
+                <div class="quiz-container" id="quizContainer">
+                    <div id="quizQuestions">
+                        <!-- Quiz questions will be displayed here -->
+                    </div>
+                    
+                    <div class="quiz-navigation">
+                        <button class="btn btn-quiz" id="prevQuestion" style="display: none;">
+                            <i class="fas fa-arrow-left"></i> Previous
+                        </button>
+                        <button class="btn btn-quiz" id="nextQuestion">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button class="btn btn-notes" id="submitQuiz" style="display: none;">
+                            Submit Quiz <i class="fas fa-check-circle"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="quiz-results" id="quizResults">
+                        <div class="score">Your Score: <span id="scoreValue">0/0</span></div>
+                        <p>Great job completing the quiz!</p>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn copy-btn" id="copyContent">
+                        <i class="fas fa-clipboard"></i> Copy to Clipboard
+                    </button>
+                    <button class="btn download-btn" id="downloadContent">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            &copy; 2025 Genie. All rights reserved.
+        </footer>
+    </div>
+
+    <script>
+       
+        const API_KEY = "AIzaSyAmBv52Sg0gKh5LtgZ0y-BZ3vzpb-j3GDY";
+        
+        // DOM Elements
+        const syllabusInput = document.getElementById('syllabusInput');
+        const inputTooltip = document.getElementById('inputTooltip');
+        const charCount = document.getElementById('charCount');
+        const tokenCount = document.getElementById('tokenCount');
+        const generateQuizBtn = document.getElementById('generateQuiz');
+        const generateNotesBtn = document.getElementById('generateNotes');
+        const loader = document.getElementById('loader');
+        const loadingText = document.getElementById('loadingText');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsTitle = document.getElementById('resultsTitle');
+        const resultsContent = document.getElementById('resultsContent');
+        const copyBtn = document.getElementById('copyContent');
+        const downloadBtn = document.getElementById('downloadContent');
+        const errorMessage = document.getElementById('errorMessage');
+        const themeSwitch = document.getElementById('themeSwitch');
+        const quizContainer = document.getElementById('quizContainer');
+        const quizQuestions = document.getElementById('quizQuestions');
+        const prevQuestionBtn = document.getElementById('prevQuestion');
+        const nextQuestionBtn = document.getElementById('nextQuestion');
+        const submitQuizBtn = document.getElementById('submitQuiz');
+        const quizResults = document.getElementById('quizResults');
+        const scoreValue = document.getElementById('scoreValue');
+        
+        // Quiz state variables
+        let quizData = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let contentType = ''; // 'notes' or 'quiz'
+        
+        // NEW: JSON Sanitization function
+        function sanitizeJSON(text) {
+            return text.trim()
+                .replace(/^```json\s*/i, "")
+                .replace(/^```/, "")
+                .replace(/```$/, "");
+        }
+        
+        // Input handling
+        syllabusInput.addEventListener('input', function() {
+            const text = this.value;
+            
+            if (text.trim().length > 0) {
+                inputTooltip.style.opacity = '0';
+            } else {
+                inputTooltip.style.opacity = '1';
+            }
+            
+            // Update character count
+            charCount.textContent = text.length;
+            
+            // Estimate token count (rough approximation)
+            // GPT models typically use ~4 chars per token
+            tokenCount.textContent = Math.ceil(text.length / 4);
+            
+            // Enable/disable buttons based on input
+            const actionButtons = [generateQuizBtn, generateNotesBtn];
+            
+            if (text.trim().length > 10) {
+                actionButtons.forEach(btn => btn.disabled = false);
+            } else {
+                actionButtons.forEach(btn => btn.disabled = true);
+            }
+        });
+        
+        syllabusInput.addEventListener('focus', function() {
+            inputTooltip.style.opacity = '0';
+        });
+        
+        syllabusInput.addEventListener('blur', function() {
+            if (this.value.trim().length === 0) {
+                inputTooltip.style.opacity = '1';
+            }
+        });
+
+        // Theme switching with localStorage persistence
+        function applyTheme() {
+            const darkMode = localStorage.getItem('darkMode') === 'true';
+            
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+                themeSwitch.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeSwitch.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+            }
+        }
+
+        // Set initial theme based on localStorage
+        applyTheme();
+        
+        themeSwitch.addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            
+            // Update localStorage with current theme preference
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            
+            if (document.body.classList.contains('dark-mode')) {
+                themeSwitch.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+            } else {
+                themeSwitch.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+            }
+        });
+        
+        // Generate Quiz
+        generateQuizBtn.addEventListener('click', function() {
+            contentType = 'quiz';
+            generateContent('quiz');
+        });
+        
+        // Generate Notes
+        generateNotesBtn.addEventListener('click', function() {
+            contentType = 'notes';
+            generateContent('notes');
+        });
+        
+        // Copy Content
+        copyBtn.addEventListener('click', function() {
+            let contentToCopy;
+            
+            if (contentType === 'notes') {
+                contentToCopy = resultsContent.textContent;
+            } else if (contentType === 'quiz') {
+                contentToCopy = quizData.map((q, index) => {
+                    return `Q${index + 1}: ${q.question}\nOptions:\n${q.options.map((opt, i) => `${String.fromCharCode(65 + i)}. ${opt}`).join('\n')}\nCorrect Answer: ${String.fromCharCode(65 + q.correctIndex)}\n\n`;
+                }).join('');
+            }
+            
+            navigator.clipboard.writeText(contentToCopy).then(() => {
+                // Temporarily change button text to indicate success
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+        });
+        
+        // Download Content
+        downloadBtn.addEventListener('click', function() {
+            let content, filename, type;
+            
+            if (contentType === 'notes') {
+                content = resultsContent.textContent;
+                filename = 'study_notes.txt';
+                type = 'text/plain';
+            } else if (contentType === 'quiz') {
+                content = JSON.stringify(quizData, null, 2);
+                filename = 'quiz_questions.json';
+                type = 'application/json';
+            }
+            
+            const blob = new Blob([content], {type: type});
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = filename;
+            
+            document.body.appendChild(a);
+            a.click();
+            
+            URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        });
+        
+        // Quiz navigation
+        prevQuestionBtn.addEventListener('click', function() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showCurrentQuestion();
+            }
+        });
+        
+        nextQuestionBtn.addEventListener('click', function() {
+            const selectedOption = document.querySelector(`input[name="q${currentQuestionIndex}"]:checked`);
+            
+            if (selectedOption) {
+                userAnswers[currentQuestionIndex] = parseInt(selectedOption.value);
+                
+                if (currentQuestionIndex < quizData.length - 1) {
+                    currentQuestionIndex++;
+                    showCurrentQuestion();
+                } else {
+                    nextQuestionBtn.style.display = 'none';
+                    submitQuizBtn.style.display = 'block';
+                }
+            } else {
+                alert('Please select an answer before proceeding.');
+            }
+        });
+        
+        submitQuizBtn.addEventListener('click', function() {
+            const selectedOption = document.querySelector(`input[name="q${currentQuestionIndex}"]:checked`);
+            
+            if (selectedOption) {
+                userAnswers[currentQuestionIndex] = parseInt(selectedOption.value);
+                showQuizResults();
+            } else {
+                alert('Please select an answer before submitting.');
+            }
+        });
+        
+        // Helper Functions
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        function validateSyllabus(syllabus) {
+            if (syllabus.length < 30) {
+                return { isValid: false, message: 'Please enter a more detailed syllabus (at least 30 characters).' };
+            }
+            
+            // Check for meaningful text - at least 5 words of 3+ chars each
+            const words = syllabus.split(/\s+/).filter(word => word.length >= 3);
+            if (words.length < 5) {
+                return { isValid: false, message: 'Please enter a more meaningful syllabus with at least 5 substantial words.' };
+            }
+            
+            return { isValid: true };
+        }
+        
+        async function generateContent(type) {
+            const syllabus = syllabusInput.value.trim();
+            
+            // Validate syllabus
+            const validation = validateSyllabus(syllabus);
+            if (!validation.isValid) {
+                showError(validation.message);
+                return;
+            }
+            
+            // Show loader and hide results
+            loader.style.display = 'flex';
+            resultsSection.classList.remove('results-visible');
+            
+            // Disable buttons
+            generateQuizBtn.disabled = true;
+            generateNotesBtn.disabled = true;
+            
+            // Set loading text based on content type
+            loadingText.textContent = type === 'quiz' 
+                ? 'Generating quiz questions...' 
+                : 'Creating study notes...';
+            
+            try {
+                // Call the Gemini API
+                const response = await callGeminiAPI(type, syllabus);
+                
+                // Hide loader and show results
+                loader.style.display = 'none';
+                resultsSection.classList.add('results-visible');
+                
+                // Re-enable buttons
+                generateQuizBtn.disabled = false;
+                generateNotesBtn.disabled = false;
+            } catch (error) {
+                loader.style.display = 'none';
+                generateQuizBtn.disabled = false;
+                generateNotesBtn.disabled = false;
+                showError('An error occurred: ' + error.message);
+            }
+        }
+
+        async function callGeminiAPI(type, syllabus) {
+           
+            const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + API_KEY;
+
+            // UPDATED: Improved prompts
+            const prompt = type === 'quiz'
+                ? `You are an expert tutor.
+
+Generate exactly 5 multiple-choice quiz questions based on this topic:
+
+"${syllabus}"
+
+Format your response as a JSON array:
+[
+  {
+    "question": "...",
+    "options": ["..."],
+    "correctIndex": 0
+  },
+  ...
+]
+
+Do not include any explanations or markdown formatting. Return JSON only.`
+                : `Act like a smart tutor. Understand the following topic and generate well-structured study notes in markdown format. Include definitions, explanations, and examples.\n\nTopic:\n"${syllabus}"`;
+
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }]
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error?.message || "API request failed");
+            }
+
+            const data = await response.json();
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, no response generated.";
+
+            if (type === 'notes') {
+                resultsTitle.textContent = 'Your Study Notes';
+                quizContainer.style.display = 'none';
+                resultsContent.style.display = 'block';
+                
+                // UPDATED: Use marked.js to render markdown
+                resultsContent.innerHTML = marked.parse(text);
+            } else {
+                resultsTitle.textContent = 'Your Quiz';
+                resultsContent.style.display = 'none';
+                quizContainer.style.display = 'block';
+
+                try {
+                    // UPDATED: Use sanitizeJSON before parsing
+                    const cleanText = sanitizeJSON(text);
+                    const parsed = JSON.parse(cleanText);
+                    
+                    quizData = parsed.map(q => ({
+                        question: q.question,
+                        options: q.options,
+                        correctIndex: q.correctIndex !== undefined ? q.correctIndex : q.options.indexOf(q.answer)
+                    }));
+                    
+                    currentQuestionIndex = 0;
+                    userAnswers = new Array(quizData.length).fill(null);
+                    quizResults.style.display = 'none';
+                    showCurrentQuestion();
+                } catch (e) {
+                    quizData = [];
+                    resultsContent.style.display = 'block';
+                    quizContainer.style.display = 'none';
+                    resultsContent.innerHTML = `<p>Error parsing quiz data. Please try again.</p><p>Raw response: ${text}</p>`;
+                }
+            }
+
+            return text;
+        }
+        
+        // Display current quiz question
+        function showCurrentQuestion() {
+            if (quizData.length === 0) return;
+            
+            // Update navigation buttons
+            prevQuestionBtn.style.display = currentQuestionIndex > 0 ? 'block' : 'none';
+            nextQuestionBtn.style.display = 'block';
+            submitQuizBtn.style.display = 'none';
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Create HTML for question
+            let questionHtml = `
+                <div class="quiz-question">
+                    <h3>Question ${currentQuestionIndex + 1} of ${quizData.length}</h3>
+                    <p>${currentQuestion.question}</p>
+                    <div class="options">
+            `;
+            
+            // Add options
+            currentQuestion.options.forEach((option, index) => {
+                const isChecked = userAnswers[currentQuestionIndex] === index ? 'checked' : '';
+                questionHtml += `
+                    <label class="option">
+                        <input type="radio" name="q${currentQuestionIndex}" value="${index}" ${isChecked}>
+                        ${option}
+                    </label>
+                `;
+            });
+            
+            questionHtml += `
+                    </div>
+                </div>
+            `;
+            
+            quizQuestions.innerHTML = questionHtml;
+        }
+        
+        // Display quiz results
+        function showQuizResults() {
+            // Calculate score
+            let score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === quizData[index].correctIndex) {
+                    score++;
+                }
+            });
+            
+            // Display score
+            scoreValue.textContent = `${score}/${quizData.length}`;
+            quizResults.style.display = 'block';
+            
+            // Hide navigation buttons
+            prevQuestionBtn.style.display = 'none';
+            nextQuestionBtn.style.display = 'none';
+            submitQuizBtn.style.display = 'none';
+            
+            // Create results HTML
+            let resultsHtml = `<h3>Quiz Results</h3>`;
+            
+            quizData.forEach((question, qIndex) => {
+                const userAnswer = userAnswers[qIndex];
+                const isCorrect = userAnswer === question.correctIndex;
+                
+                resultsHtml += `
+                    <div class="quiz-question" style="border-left: 4px solid ${isCorrect ? '#4caf50' : '#f44336'}; padding-left: 15px;">
+                        <p><strong>Question ${qIndex + 1}:</strong> ${question.question}</p>
+                        <div class="options">
+                `;
+                
+                // Show all options with correct/incorrect indicators
+                // Show all options with correct/incorrect indicators
+                question.options.forEach((option, optIndex) => {
+                    const isUserSelection = userAnswer === optIndex;
+                    const isCorrectAnswer = question.correctIndex === optIndex;
+                    
+                    let optionClass = '';
+                    if (isUserSelection && isCorrectAnswer) {
+                        optionClass = 'option-correct';
+                    } else if (isUserSelection && !isCorrectAnswer) {
+                        optionClass = 'option-incorrect';
+                    } else if (isCorrectAnswer) {
+                        optionClass = 'option-correct';
+                    }
+                    
+                    resultsHtml += `
+                        <div class="option ${optionClass}">
+                            ${option}
+                            ${isCorrectAnswer ? ' <i class="fas fa-check" style="color: #4caf50; margin-left: 10px;"></i>' : ''}
+                            ${isUserSelection && !isCorrectAnswer ? ' <i class="fas fa-times" style="color: #f44336; margin-left: 10px;"></i>' : ''}
+                        </div>
+                    `;
+                });
+                
+                resultsHtml += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            quizQuestions.innerHTML = resultsHtml;
+            
+            // Add a "Start New Quiz" button
+            const newQuizButton = document.createElement('button');
+            newQuizButton.className = 'btn btn-quiz';
+            newQuizButton.innerHTML = '<i class="fas fa-redo"></i> Generate New Quiz';
+            newQuizButton.style.marginTop = '20px';
+            newQuizButton.style.display = 'block';
+            newQuizButton.style.width = '200px';
+            newQuizButton.style.margin = '20px auto';
+            
+            newQuizButton.addEventListener('click', function() {
+                quizResults.style.display = 'none';
+                resultsSection.classList.remove('results-visible');
+                syllabusInput.focus();
+            });
+            
+            quizQuestions.appendChild(newQuizButton);
+        }
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set initial button states
+            generateQuizBtn.disabled = true;
+            generateNotesBtn.disabled = true;
+            
+            // Check if we have a stored syllabus
+            const savedSyllabus = localStorage.getItem('savedSyllabus');
+            if (savedSyllabus) {
+                syllabusInput.value = savedSyllabus;
+                charCount.textContent = savedSyllabus.length;
+                tokenCount.textContent = Math.ceil(savedSyllabus.length / 4);
+                
+                if (savedSyllabus.trim().length > 10) {
+                    generateQuizBtn.disabled = false;
+                    generateNotesBtn.disabled = false;
+                    inputTooltip.style.opacity = '0';
+                }
+            }
+            
+            // Save syllabus content to localStorage when it changes
+            syllabusInput.addEventListener('change', function() {
+                localStorage.setItem('savedSyllabus', this.value);
+            });
+        });
+        
+        // Add keyboard shortcuts (Ctrl+Enter to generate quiz)
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter' && !generateQuizBtn.disabled) {
+                if (document.activeElement === syllabusInput) {
+                    generateQuizBtn.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
